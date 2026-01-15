@@ -1,0 +1,63 @@
+<!-- ================= PWA FILES =================
+INSTRUCTIONS:
+1) Save this file as pwa-setup.html (for reference)
+2) ALSO create two separate files from below sections:
+   - manifest.json
+   - sw.js
+3) Link manifest.json in index.html & advanced-generator.html
+4) Register sw.js
+================================================ -->
+
+<!-- ========== manifest.json ========== -->
+{
+  "name": "QR Generator Pro",
+  "short_name": "QR Pro",
+  "description": "Offline Encrypted & Custom QR Generator",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
+<!-- ========== sw.js ========== -->
+self.addEventListener('install',e=>{
+  e.waitUntil(
+    caches.open('qr-pro-v1').then(cache=>cache.addAll([
+      './',
+      './index.html',
+      './decoder.html',
+      './advanced-generator.html'
+    ]))
+  );
+});
+
+self.addEventListener('fetch',e=>{
+  e.respondWith(
+    caches.match(e.request).then(res=>res||fetch(e.request))
+  );
+});
+
+<!-- ========== ADD THIS SCRIPT IN index.html & advanced-generator.html ========== -->
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+<!-- ========== ICON NOTE ==========
+Create icon-192.png & icon-512.png
+(You can generate from any QR/logo image)
+================================= -->
